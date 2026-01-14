@@ -25,10 +25,15 @@ class OpenAIClient(LLMClient):
     A wrapper around OpenAI's Python client for querying models
     """
 
-    def __init__(self, **kwargs) -> None:
+    def __init__(self, api_key: str | None = None, base_url: str | None = None, **kwargs) -> None:
         # Extract timeout if provided, default to 120 for backward compatibility
         self.timeout = kwargs.pop("timeout", 120)
+        
         self.openai_kwargs = kwargs
+        if api_key:
+            self.openai_kwargs["api_key"] = api_key
+        if base_url:
+            self.openai_kwargs["base_url"] = base_url
 
     def setup(self) -> None:
         """
@@ -78,7 +83,13 @@ class AsyncOpenAIClient(AsyncLLMClient):
     """
 
     def __init__(
-        self, max_concurrent_requests: int = 5, max_retries: int = 3, base_delay: float = 1.0, **kwargs
+        self, 
+        max_concurrent_requests: int = 5, 
+        max_retries: int = 3, 
+        base_delay: float = 1.0, 
+        api_key: str | None = None, 
+        base_url: str | None = None,
+        **kwargs
     ) -> None:
         """
         Initialize the AsyncOpenAI client.
@@ -87,12 +98,19 @@ class AsyncOpenAIClient(AsyncLLMClient):
             max_concurrent_requests: Maximum number of concurrent requests
             max_retries: Maximum number of retry attempts for rate-limited requests
             base_delay: Base delay for exponential backoff (in seconds)
+            api_key: OpenAI API Key
+            base_url: Base URL for OpenAI-compatible endpoint
             **kwargs: Additional arguments passed to OpenAI client
         """
         super().__init__(max_concurrent_requests, max_retries, base_delay)
         # Extract timeout if provided, default to 120 for backward compatibility
         self.timeout = kwargs.pop("timeout", 120)
+        
         self.openai_kwargs = kwargs
+        if api_key:
+            self.openai_kwargs["api_key"] = api_key
+        if base_url:
+            self.openai_kwargs["base_url"] = base_url
 
     def setup(self) -> None:
         """
